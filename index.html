@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NetizenBijak - Media Sosial Beretika</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+    <!-- Custom External CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-slate-100 dark:bg-slate-900 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+    <!-- Header / Navbar -->
+    <header class="sticky top-0 z-50 bg-white/90 dark:bg-slate-800/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-700 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="bg-teal-600 text-white p-2 rounded-xl shadow-md">
+                    <i data-lucide="shield-check" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg leading-tight text-slate-900 dark:text-white">NetizenBijak</h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Platform Media Sosial Beretika & Edukatif</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-2">
+                <!-- Toggle Dark Mode -->
+                <button onclick="toggleDarkMode()" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-all" title="Ganti Mode Gelap/Terang">
+                    <i id="darkModeIcon" data-lucide="moon" class="w-4 h-4"></i>
+                </button>
+                <span class="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-teal-50 dark:bg-teal-900/30 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800">
+                    <i data-lucide="message-square" class="w-4 h-4"></i> Linimasa Utama
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-6xl mx-auto px-4 py-6 flex-1 w-full grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Sidebar Kiri: Panduan & Etika -->
+        <aside class="lg:col-span-3 space-y-4">
+            <!-- Card THINK Framework -->
+            <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm">
+                <div class="flex items-center gap-2 font-bold text-slate-900 dark:text-white text-sm mb-3">
+                    <i data-lucide="check-circle-2" class="w-4 h-4 text-teal-600"></i>
+                    <span>Prinsip THINK Sebelum Posting</span>
+                </div>
+                <ul class="space-y-2 text-xs">
+                    <li class="flex items-start gap-2 bg-slate-50 dark:bg-slate-700/50 p-2 rounded-lg">
+                        <span class="font-bold text-teal-600">T</span>
+                        <span><b>True?</b> Apakah informasi ini Benar/Fakta?</span>
+                    </li>
+                    <li class="flex items-start gap-2 bg-slate-50 dark:bg-slate-700/50 p-2 rounded-lg">
+                        <span class="font-bold text-teal-600">H</span>
+                        <span><b>Helpful?</b> Bermanfaat bagi orang lain?</span>
+                    </li>
+                    <li class="flex items-start gap-2 bg-slate-50 dark:bg-slate-700/50 p-2 rounded-lg">
+                        <span class="font-bold text-teal-600">I</span>
+                        <span><b>Inspiring?</b> Menginspirasi atau memotivasi?</span>
+                    </li>
+                    <li class="flex items-start gap-2 bg-slate-50 dark:bg-slate-700/50 p-2 rounded-lg">
+                        <span class="font-bold text-teal-600">N</span>
+                        <span><b>Necessary?</b> Penting untuk dibagikan?</span>
+                    </li>
+                    <li class="flex items-start gap-2 bg-slate-50 dark:bg-slate-700/50 p-2 rounded-lg">
+                        <span class="font-bold text-teal-600">K</span>
+                        <span><b>Kind?</b> Santun & Tidak menyakiti?</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Ringkasan Etika UU ITE -->
+            <div class="bg-amber-50 dark:bg-amber-950/30 p-4 rounded-2xl border border-amber-200 dark:border-amber-900/50 text-amber-900 dark:text-amber-200">
+                <div class="flex items-center gap-2 font-bold text-sm mb-2 text-amber-800 dark:text-amber-300">
+                    <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600"></i>
+                    <span>Pengingat Etika Digital</span>
+                </div>
+                <p class="text-xs leading-relaxed">
+                    Hindari ujaran kebencian (*hate speech*), pencemaran nama baik, penyebaran hoaks, serta pelanggaran privasi (*doxxing*). Lakukan verifikasi sebelum membagikan ulang berita!
+                </p>
+            </div>
+        </aside>
+
+        <!-- Container Tengah (Linimasa) -->
+        <section class="lg:col-span-6 space-y-6">
+
+            <!-- LINIMASA & INPUT POSTINGAN KONTEN -->
+            <div id="tab-feed" class="space-y-6">
+
+                <!-- Form Input / Membuat Konten Postingan Baru -->
+                <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between border-b pb-3 border-slate-100 dark:border-slate-700">
+                        <h2 class="font-bold text-slate-800 dark:text-white flex items-center gap-2 text-sm">
+                            <i data-lucide="pen-tool" class="w-4 h-4 text-teal-600"></i>
+                            Buat Konten Baru
+                        </h2>
+                        <span class="text-xs bg-teal-100 dark:bg-teal-900/50 text-teal-800 dark:text-teal-300 px-2 py-1 rounded-full font-medium">Cek Etika Otomatis</span>
+                    </div>
+
+                    <!-- Name & Category -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <input type="text" id="authorInput" placeholder="Nama Pembuat Konten" class="w-full text-xs px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100">
+                        <select id="categorySelect" class="w-full text-xs px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500 bg-slate-50 dark:bg-slate-900 text-slate-600 dark:text-slate-300">
+                            <option value="Opini & Diskusi">💬 Opini & Diskusi</option>
+                            <option value="Edukasi Digital">📚 Edukasi Digital</option>
+                            <option value="Inspirasi">✨ Inspirasi</option>
+                        </select>
+                    </div>
+
+                    <!-- Textarea Content -->
+                    <div>
+                        <textarea id="postContent" rows="3" placeholder="Tuliskan narasi atau konten Anda secara santun dan bermanfaat..." oninput="checkEthics(this.value)" class="w-full text-xs p-3 rounded-xl border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 resize-none"></textarea>
+                    </div>
+
+                    <!-- Input Gambar / Media Konten -->
+                    <div class="flex items-center gap-2 bg-slate-50 dark:bg-slate-900 p-2 rounded-xl border border-slate-200 dark:border-slate-700">
+                        <i data-lucide="image" class="w-4 h-4 text-slate-400 ml-1"></i>
+                        <input type="url" id="imageInput" placeholder="Tautan URL Gambar (Opsional, contoh: https://...)" class="w-full text-xs bg-transparent focus:outline-none text-slate-600 dark:text-slate-300">
+                    </div>
+
+                    <!-- Indicator Cek Etika -->
+                    <div id="ethicsStatus" class="hidden p-3 rounded-xl text-xs flex items-center justify-between transition-all">
+                        <div class="flex items-center gap-2">
+                            <i id="ethicsIcon" data-lucide="info" class="w-4 h-4"></i>
+                            <span id="ethicsText" class="font-medium"></span>
+                        </div>
+                        <span id="ethicsScoreBadge" class="font-bold text-[10px] uppercase px-2 py-0.5 rounded-full bg-white/50"></span>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="flex items-center justify-between pt-2">
+                        <span class="text-[11px] text-slate-400">Pastikan konten sesuai panduan THINK</span>
+                        <button onclick="submitPost()" class="bg-teal-600 hover:bg-teal-700 text-white font-semibold px-5 py-2 rounded-xl text-xs flex items-center gap-2 transition-all shadow-md shadow-teal-600/20">
+                            <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                            Publikasikan Konten
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Kolom Pencarian Postingan -->
+                <div class="bg-white dark:bg-slate-800 p-3 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm flex items-center gap-2">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 ml-2"></i>
+                    <input type="text" id="searchInput" oninput="handleSearch()" placeholder="Cari konten berdasarkan kata kunci atau penulis..." class="w-full text-xs bg-transparent focus:outline-none text-slate-700 dark:text-slate-200">
+                </div>
+
+                <!-- Feed Header & Filter -->
+                <div class="flex items-center justify-between">
+                    <h3 class="font-bold text-slate-800 dark:text-white text-sm flex items-center gap-2">
+                        <i data-lucide="rss" class="w-4 h-4 text-teal-600"></i> Linimasa Komunitas
+                    </h3>
+                    <div class="flex items-center gap-1 bg-white dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700 text-xs overflow-x-auto">
+                        <button onclick="filterFeed('all')" id="filter-all" class="px-3 py-1 rounded-lg font-medium text-teal-700 bg-teal-50 dark:bg-teal-900/40 dark:text-teal-300">Semua</button>
+                        <button onclick="filterFeed('Edukasi Digital')" id="filter-edukasi" class="px-3 py-1 rounded-lg font-medium text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200">Edukasi</button>
+                        <button onclick="filterFeed('Inspirasi')" id="filter-inspirasi" class="px-3 py-1 rounded-lg font-medium text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200">Inspirasi</button>
+                        <button onclick="filterFeed('saved')" id="filter-saved" class="px-3 py-1 rounded-lg font-medium text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 flex items-center gap-1"><i data-lucide="bookmark" class="w-3 h-3"></i> Disimpan</button>
+                    </div>
+                </div>
+
+                <!-- Feed Container -->
+                <div id="feedContainer" class="space-y-4 max-h-[750px] overflow-y-auto pr-1">
+                    <!-- Post Card Template akan dibuat melalui JavaScript -->
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Sidebar Kanan: Statistik & Info Komunitas -->
+        <aside class="lg:col-span-3 space-y-4">
+            <!-- Card Profil/Statistik Sederhana dengan Skor Dinamis -->
+            <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm text-center">
+                <div class="w-14 h-14 bg-teal-100 dark:bg-teal-900/50 text-teal-700 dark:text-teal-300 rounded-full flex items-center justify-center mx-auto mb-3 font-bold text-lg">
+                    NB
+                </div>
+                <h3 class="font-bold text-slate-800 dark:text-white text-sm">Warga Netizen Bijak</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mb-3" id="userStatusBadge">Status: Kontributor Etis</p>
+                <div class="grid grid-cols-2 gap-2 border-t pt-3 border-slate-100 dark:border-slate-700 text-xs">
+                    <div>
+                        <span class="block font-bold text-teal-600" id="statPostsCount">0</span>
+                        <span class="text-slate-400 text-[10px]">Postingan</span>
+                    </div>
+                    <div>
+                        <span class="block font-bold text-teal-600" id="statScore">100%</span>
+                        <span class="text-slate-400 text-[10px]">Skor Etika</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kampanye Tagar (Bisa Dipencet) -->
+            <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm space-y-3">
+                <h4 class="font-bold text-slate-800 dark:text-white text-xs flex items-center gap-2">
+                    <i data-lucide="hash" class="w-3.5 h-3.5 text-teal-600"></i> Tagar Populer
+                </h4>
+                <div class="flex flex-wrap gap-1.5 text-[11px]">
+                    <span onclick="searchByHashtag('#BijakBermedia')" class="bg-slate-100 dark:bg-slate-700 hover:bg-teal-50 dark:hover:bg-teal-900/40 text-slate-600 dark:text-slate-300 hover:text-teal-700 dark:hover:text-teal-300 px-2.5 py-1 rounded-lg cursor-pointer transition-colors">#BijakBermedia</span>
+                    <span onclick="searchByHashtag('#StopHoax')" class="bg-slate-100 dark:bg-slate-700 hover:bg-teal-50 dark:hover:bg-teal-900/40 text-slate-600 dark:text-slate-300 hover:text-teal-700 dark:hover:text-teal-300 px-2.5 py-1 rounded-lg cursor-pointer transition-colors">#StopHoax</span>
+                    <span onclick="searchByHashtag('#SaringSebelumSharing')" class="bg-slate-100 dark:bg-slate-700 hover:bg-teal-50 dark:hover:bg-teal-900/40 text-slate-600 dark:text-slate-300 hover:text-teal-700 dark:hover:text-teal-300 px-2.5 py-1 rounded-lg cursor-pointer transition-colors">#SaringSebelumSharing</span>
+                    <span onclick="searchByHashtag('#InternetSehat')" class="bg-slate-100 dark:bg-slate-700 hover:bg-teal-50 dark:hover:bg-teal-900/40 text-slate-600 dark:text-slate-300 hover:text-teal-700 dark:hover:text-teal-300 px-2.5 py-1 rounded-lg cursor-pointer transition-colors">#InternetSehat</span>
+                </div>
+            </div>
+        </aside>
+
+    </main>
+
+    <!-- Modal Laporkan Postingan -->
+    <div id="reportModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 max-w-sm w-full space-y-4 shadow-xl border border-slate-200 dark:border-slate-700">
+            <div class="flex items-center justify-between border-b pb-2 border-slate-100 dark:border-slate-700">
+                <h3 class="font-bold text-slate-800 dark:text-white text-sm flex items-center gap-2">
+                    <i data-lucide="flag" class="w-4 h-4 text-rose-600"></i> Laporkan Postingan
+                </h3>
+                <button onclick="closeReportModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg">&times;</button>
+            </div>
+            
+            <p class="text-xs text-slate-500 dark:text-slate-400">Pilih alasan mengapa konten ini dinilai tidak etis atau melanggar aturan:</p>
+            
+            <div class="space-y-2 text-xs">
+                <label class="flex items-center gap-2 p-2 rounded-lg bg-slate-50 dark:bg-slate-700/50 hover:bg-rose-50 dark:hover:bg-rose-950/30 border border-slate-200 dark:border-slate-700 cursor-pointer">
+                    <input type="radio" name="reportReason" value="Ujaran Kebencian / Toxic" checked class="text-rose-600">
+                    <span class="dark:text-slate-200">Ujaran Kebencian / Bahasa Kasar</span>
+                </label>
+                <label class="flex items-center gap-2 p-2 rounded-lg bg-slate-50 dark:bg-slate-700/50 hover:bg-rose-50 dark:hover:bg-rose-950/30 border border-slate-200 dark:border-slate-700 cursor-pointer">
+                    <input type="radio" name="reportReason" value="Informasi Palsu / Hoax" class="text-rose-600">
+                    <span class="dark:text-slate-200">Informasi Palsu / Hoaks</span>
+                </label>
+                <label class="flex items-center gap-2 p-2 rounded-lg bg-slate-50 dark:bg-slate-700/50 hover:bg-rose-50 dark:hover:bg-rose-950/30 border border-slate-200 dark:border-slate-700 cursor-pointer">
+                    <input type="radio" name="reportReason" value="Pelanggaran Privasi / Doxxing" class="text-rose-600">
+                    <span class="dark:text-slate-200">Pelanggaran Privasi / Doxxing</span>
+                </label>
+                <label class="flex items-center gap-2 p-2 rounded-lg bg-slate-50 dark:bg-slate-700/50 hover:bg-rose-50 dark:hover:bg-rose-950/30 border border-slate-200 dark:border-slate-700 cursor-pointer">
+                    <input type="radio" name="reportReason" value="Spam / Promosi Ilegal" class="text-rose-600">
+                    <span class="dark:text-slate-200">Spam / Promosi Pengganggu</span>
+                </label>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-700">
+                <button onclick="closeReportModal()" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">Batal</button>
+                <button onclick="submitReport()" class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 shadow-md shadow-rose-600/20">Kirim Laporan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700 mt-8 py-4 text-center text-xs text-slate-500 dark:text-slate-400">
+        <p>© 2026 NetizenBijak — Media Sosial Beretika & Edukasi Digital.</p>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // Data Awal dengan Banyak Konten Bawaan
+        const initialPosts = [
+            {
+                id: 1,
+                author: "Marwah A.",
+                category: "Edukasi Digital",
+                content: "Sebelum meneruskan berita di grup percakapan, selalu cek dulu 3 hal: Sumbernya tepercaya atau tidak, tanggal kejadiannya kapan, serta judulnya provokatif atau tidak. Mari jadi penyaring informasi! #SaringSebelumSharing #InternetSehat",
+                image: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=600&q=80",
+                likes: 24,
+                isSaved: true,
+                ethicsStatus: "Positif",
+                time: "10 menit yang lalu",
+                comments: [
+                    { id: 101, author: "Rizal", text: "Setuju banget! Budaya saring sebelum sharing harus terus ditingkatkan." },
+                    { id: 102, author: "Siti", text: "Mantap edukasinya kak!" }
+                ]
+            },
+            {
+                id: 2,
+                author: "Budi Santoso",
+                category: "Opini & Diskusi",
+                content: "Perbedaan pendapat di media sosial itu hal wajar. Yang tidak wajar adalah ketika perbedaan tersebut diubah menjadi serangan pribadi atau ujaran kebencian. #BijakBermedia #StopHoax",
+                image: "",
+                likes: 15,
+                isSaved: false,
+                ethicsStatus: "Positif",
+                time: "1 jam yang lalu",
+                comments: [
+                    { id: 103, author: "Ahmad", text: "Betul sekali, argumen sehat jauh lebih produktif." }
+                ]
+            },
+            {
+                id: 3,
+                author: "Dewi Lestari",
+                category: "Inspirasi",
+                content: "Jadilah cahaya di dunia maya. Menebarkan kalimat positif tidak hanya membuat linimasa lebih nyaman dibaca, tapi juga mencerminkan kepribadian kita di dunia nyata. #InternetSehat",
+                image: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=600&q=80",
+                likes: 42,
+                isSaved: false,
+                ethicsStatus: "Positif",
+                time: "3 jam yang lalu",
+                comments: []
+            },
+            {
+                id: 4,
+                author: "Fajar Nugraha",
+                category: "Edukasi Digital",
+                content: "Hati-hati dengan modus penipuan online yang menjanjikan hadiah instan melalui tautan asing. Selalu verifikasi keaslian domain situs web sebelum memasukkan data pribadi! #StopHoax",
+                image: "",
+                likes: 19,
+                isSaved: false,
+                ethicsStatus: "Positif",
+                time: "5 jam yang lalu",
+                comments: [
+                    { id: 104, author: "Dina", text: "Terima kasih ingatkannya, hampir saja saya tertipu kemarin." }
+                ]
+            }
+        ];
+
+        const toxicWords = ["bodoh", "goblok", "jelek", "ancam", "penipu", "benci", "hoax", "sebar", "hancurkan", "fitnah"];
+        const positiveWords = ["bijak", "edukasi", "terima kasih", "semangat", "santun", "manfaat", "berbagi", "menghargai", "positif"];
+
+        let posts = JSON.parse(localStorage.getItem('netizen_posts')) || initialPosts;
+        let activeFilter = 'all';
+        let searchQuery = '';
+        let targetReportId = null;
+
+        document.addEventListener("DOMContentLoaded", () => {
+            if (localStorage.getItem('darkMode') === 'true') {
+                document.documentElement.classList.add('dark');
+                document.getElementById('darkModeIcon').setAttribute('data-lucide', 'sun');
+            }
+            renderPosts();
+            updateStats();
+            lucide.createIcons();
+        });
+
+        function toggleDarkMode() {
+            const html = document.documentElement;
+            html.classList.toggle('dark');
+            const isDark = html.classList.contains('dark');
+            localStorage.setItem('darkMode', isDark);
+            
+            const icon = document.getElementById('darkModeIcon');
+            icon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+            lucide.createIcons();
+        }
+
+        function checkEthics(text) {
+            const statusDiv = document.getElementById('ethicsStatus');
+            const statusText = document.getElementById('ethicsText');
+            const statusBadge = document.getElementById('ethicsScoreBadge');
+            const statusIcon = document.getElementById('ethicsIcon');
+
+            if (!text.trim()) {
+                statusDiv.classList.add('hidden');
+                return;
+            }
+
+            statusDiv.classList.remove('hidden');
+            const lowerText = text.toLowerCase();
+            
+            const hasToxic = toxicWords.some(word => lowerText.includes(word));
+            const hasPositive = positiveWords.some(word => lowerText.includes(word));
+
+            if (hasToxic) {
+                statusDiv.className = "p-3 rounded-xl text-xs flex items-center justify-between transition-all bg-rose-50 text-rose-800 border border-rose-200";
+                statusText.innerText = "Peringatan: Terdapat kata yang berpotensi kurang santun/provokatif.";
+                statusBadge.innerText = "Perlu Ditinjau";
+                statusIcon.setAttribute('data-lucide', 'alert-circle');
+            } else if (hasPositive) {
+                statusDiv.className = "p-3 rounded-xl text-xs flex items-center justify-between transition-all bg-emerald-50 text-emerald-800 border border-emerald-200";
+                statusText.innerText = "Bagus! Kalimat bernuansa positif dan santun.";
+                statusBadge.innerText = "Etis & Positif";
+                statusIcon.setAttribute('data-lucide', 'check-circle-2');
+            } else {
+                statusDiv.className = "p-3 rounded-xl text-xs flex items-center justify-between transition-all bg-slate-100 text-slate-700 border border-slate-200";
+                statusText.innerText = "Teks memenuhi standar etika dasar.";
+                statusBadge.innerText = "Netral";
+                statusIcon.setAttribute('data-lucide', 'info');
+            }
+            lucide.createIcons();
+        }
+
+        function submitPost() {
+            const author = document.getElementById('authorInput').value.trim() || 'Netizen Anonim';
+            const category = document.getElementById('categorySelect').value;
+            const content = document.getElementById('postContent').value.trim();
+            const image = document.getElementById('imageInput').value.trim();
+
+            if (!content) {
+                alert("Mohon isi konten postingan terlebih dahulu.");
+                return;
+            }
+
+            const lowerText = content.toLowerCase();
+            const hasToxic = toxicWords.some(word => lowerText.includes(word));
+
+            if (hasToxic) {
+                const confirmPost = confirm("Sistem mendeteksi adanya kata yang kurang santun. Apakah Anda tetap ingin mempublikasikan konten ini?");
+                if (!confirmPost) return;
+            }
+
+            const newPost = {
+                id: Date.now(),
+                author: author,
+                category: category,
+                content: content,
+                image: image,
+                likes: 0,
+                isSaved: false,
+                ethicsStatus: hasToxic ? "Perhatian" : "Positif",
+                time: "Baru saja",
+                comments: []
+            };
+
+            posts.unshift(newPost);
+            savePosts();
+            renderPosts();
+            updateStats();
+
+            document.getElementById('postContent').value = '';
+            document.getElementById('imageInput').value = '';
+            document.getElementById('ethicsStatus').classList.add('hidden');
+        }
+
+        function deletePost(id) {
+            if (confirm("Apakah Anda yakin ingin menghapus postingan ini?")) {
+                posts = posts.filter(p => p.id !== id);
+                savePosts();
+                renderPosts();
+                updateStats();
+            }
+        }
+
+        function toggleSavePost(id) {
+            const post = posts.find(p => p.id === id);
+            if (post) {
+                post.isSaved = !post.isSaved;
+                savePosts();
+                renderPosts();
+            }
+        }
+
+        function sharePost(content) {
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(content).then(() => {
+                    alert("Teks postingan berhasil disalin ke clipboard!");
+                }).catch(() => {
+                    alert("Gagal menyalin teks.");
+                });
+            } else {
+                alert("Fitur salin tidak didukung oleh browser Anda.");
+            }
+        }
+
+        function openReportModal(id) {
+            targetReportId = id;
+            document.getElementById('reportModal').classList.remove('hidden');
+        }
+
+        function closeReportModal() {
+            targetReportId = null;
+            document.getElementById('reportModal').classList.add('hidden');
+        }
+
+        function submitReport() {
+            const selectedReason = document.querySelector('input[name="reportReason"]:checked').value;
+            alert(`Laporan Anda telah berhasil terkirim!\nAlasan: "${selectedReason}"\nTim moderator NetizenBijak akan meninjau postingan ini.`);
+            closeReportModal();
+        }
+
+        function addComment(postId) {
+            const input = document.getElementById(`commentInput-${postId}`);
+            const text = input.value.trim();
+            if (!text) return;
+
+            const post = posts.find(p => p.id === postId);
+            if (post) {
+                post.comments.push({
+                    id: Date.now(),
+                    author: "Anda",
+                    text: text
+                });
+                savePosts();
+                renderPosts();
+            }
+        }
+
+        function deleteComment(postId, commentId) {
+            const post = posts.find(p => p.id === postId);
+            if (post) {
+                post.comments = post.comments.filter(c => c.id !== commentId);
+                savePosts();
+                renderPosts();
+            }
+        }
+
+        function handleSearch() {
+            searchQuery = document.getElementById('searchInput').value.toLowerCase().trim();
+            renderPosts();
+        }
+
+        function searchByHashtag(tag) {
+            searchQuery = tag.toLowerCase();
+            document.getElementById('searchInput').value = tag;
+            renderPosts();
+        }
+
+        function renderPosts() {
+            const container = document.getElementById('feedContainer');
+            container.innerHTML = '';
+
+            const filteredPosts = posts.filter(p => {
+                let matchesCategory = true;
+                if (activeFilter === 'saved') {
+                    matchesCategory = p.isSaved;
+                } else if (activeFilter !== 'all') {
+                    matchesCategory = p.category === activeFilter;
+                }
+                const matchesSearch = p.content.toLowerCase().includes(searchQuery) || p.author.toLowerCase().includes(searchQuery);
+                return matchesCategory && matchesSearch;
+            });
+
+            if (filteredPosts.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white dark:bg-slate-800 p-8 rounded-2xl text-center border border-slate-200 dark:border-slate-700">
+                        <i data-lucide="inbox" class="w-10 h-10 text-slate-300 dark:text-slate-600 mx-auto mb-2"></i>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Tidak ada konten atau postingan yang cocok dengan pencarian.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            filteredPosts.forEach(post => {
+                const isToxic = post.ethicsStatus === "Perhatian";
+                const postEl = document.createElement('div');
+                postEl.className = "bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm space-y-3";
+                postEl.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center font-bold text-xs text-slate-700 dark:text-slate-200">
+                                ${post.author.charAt(0).toUpperCase()}
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-slate-800 dark:text-white text-xs">${escapeHtml(post.author)}</h4>
+                                <span class="text-[10px] text-slate-400">${post.time} • ${post.category}</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${isToxic ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300' : 'bg-teal-50 dark:bg-teal-900/40 text-teal-700 dark:text-teal-300 border border-teal-100 dark:border-teal-800'}">
+                                ${isToxic ? '⚠️ Perlu Dicermati' : '✓ Konten Etis'}
+                            </span>
+                            <button onclick="toggleSavePost(${post.id})" title="${post.isSaved ? 'Hapus Simpanan' : 'Simpan Postingan'}" class="${post.isSaved ? 'text-teal-600' : 'text-slate-400'} hover:text-teal-600 transition-colors">
+                                <i data-lucide="bookmark" class="w-4 h-4" ${post.isSaved ? 'fill="currentColor"' : ''}></i>
+                            </button>
+                            <button onclick="openReportModal(${post.id})" title="Laporkan Postingan" class="text-slate-400 hover:text-amber-600 transition-colors">
+                                <i data-lucide="flag" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="deletePost(${post.id})" title="Hapus Postingan" class="text-slate-400 hover:text-rose-600 transition-colors">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">${escapeHtml(post.content)}</p>
+
+                    ${post.image ? `
+                        <div class="post-image-container">
+                            <img src="${escapeHtml(post.image)}" alt="Konten Gambar" onerror="this.onerror=null; this.src='https://via.placeholder.com/600x300?text=Gambar+Tidak+Dapat+Dimuat';">
+                        </div>
+                    ` : ''}
+
+                    <div class="flex items-center justify-between border-t border-b border-slate-100 dark:border-slate-700 py-2 text-xs text-slate-500 dark:text-slate-400">
+                        <div class="flex items-center gap-4">
+                            <button onclick="likePost(${post.id})" class="flex items-center gap-1.5 hover:text-teal-600 transition-colors">
+                                <i data-lucide="heart" class="w-4 h-4"></i>
+                                <span>${post.likes} Suka</span>
+                            </button>
+                            <span class="flex items-center gap-1.5">
+                                <i data-lucide="message-circle" class="w-4 h-4"></i>
+                                <span>${post.comments.length} Komentar</span>
+                            </span>
+                        </div>
+                        <button onclick="sharePost('${escapeHtml(post.content)}')" class="flex items-center gap-1 hover:text-teal-600 transition-colors">
+                            <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+                            <span>Bagikan</span>
+                        </button>
+                    </div>
+
+                    <div class="space-y-2 pt-1">
+                        <div id="comments-${post.id}" class="space-y-1.5 max-h-32 overflow-y-auto">
+                            ${post.comments.map(c => `
+                                <div class="bg-slate-50 dark:bg-slate-700/50 p-2.5 rounded-xl text-xs flex items-center justify-between">
+                                    <div>
+                                        <span class="font-bold text-slate-800 dark:text-slate-200">${escapeHtml(c.author)}:</span>
+                                        <span class="text-slate-600 dark:text-slate-300">${escapeHtml(c.text)}</span>
+                                    </div>
+                                    <button onclick="deleteComment(${post.id}, ${c.id})" class="text-slate-400 hover:text-rose-500" title="Hapus Komentar">
+                                        <i data-lucide="x" class="w-3 h-3"></i>
+                                    </button>
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <div class="flex gap-2 pt-2">
+                            <input type="text" id="commentInput-${post.id}" placeholder="Tulis komentar yang santun..." class="flex-1 text-xs px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-1 focus:ring-teal-500 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100">
+                            <button onclick="addComment(${post.id})" class="bg-slate-800 dark:bg-slate-700 hover:bg-slate-900 text-white px-3 py-2 rounded-xl text-xs font-medium">
+                                Kirim
+                            </button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(postEl);
+            });
+
+            lucide.createIcons();
+        }
+
+        function likePost(id) {
+            const post = posts.find(p => p.id === id);
+            if (post) {
+                post.likes += 1;
+                savePosts();
+                renderPosts();
+            }
+        }
+
+        function filterFeed(category) {
+            activeFilter = category;
+            
+            document.getElementById('filter-all').className = category === 'all' ? 'px-3 py-1 rounded-lg font-medium text-teal-700 bg-teal-50 dark:bg-teal-900/40 dark:text-teal-300' : 'px-3 py-1 rounded-lg font-medium text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200';
+            document.getElementById('filter-edukasi').className = category === 'Edukasi Digital' ? 'px-3 py-1 rounded-lg font-medium text-teal-700 bg-teal-50 dark:bg-teal-900/40 dark:text-teal-300' : 'px-3 py-1 rounded-lg font-medium text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200';
+            document.getElementById('filter-inspirasi').className = category === 'Inspirasi' ? 'px-3 py-1 rounded-lg font-medium text-teal-700 bg-teal-50 dark:bg-teal-900/40 dark:text-teal-300' : 'px-3 py-1 rounded-lg font-medium text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200';
+            document.getElementById('filter-saved').className = category === 'saved' ? 'px-3 py-1 rounded-lg font-medium text-teal-700 bg-teal-50 dark:bg-teal-900/40 dark:text-teal-300 flex items-center gap-1' : 'px-3 py-1 rounded-lg font-medium text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 flex items-center gap-1';
+
+            renderPosts();
+        }
+
+        function savePosts() {
+            localStorage.setItem('netizen_posts', JSON.stringify(posts));
+        }
+
+        function updateStats() {
+            document.getElementById('statPostsCount').innerText = posts.length;
+            const positiveCount = posts.filter(p => p.ethicsStatus === "Positif").length;
+            const score = posts.length > 0 ? Math.round((positiveCount / posts.length) * 100) : 100;
+            document.getElementById('statScore').innerText = score + '%';
+            
+            const badge = document.getElementById('userStatusBadge');
+            if (score >= 80) {
+                badge.innerText = "Status: Kontributor Teladan ⭐";
+            } else if (score >= 50) {
+                badge.innerText = "Status: Kontributor Etis 👍";
+            } else {
+                badge.innerText = "Status: Perlu Peningkatan Etika ⚠️";
+            }
+        }
+
+        function escapeHtml(text) {
+            return text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>
