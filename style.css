@@ -1,38 +1,90 @@
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
 
-body { 
-    font-family: 'Plus Jakarta Sans', sans-serif; 
+:root {
+    --border-light: rgba(226, 232, 240, 1);
+    --surface-light: rgba(248, 250, 252, 1);
+    --border-dark: rgba(51, 65, 85, 1);
+    --surface-dark: rgba(15, 23, 42, 1);
 }
 
-/* CSS Tambahan Khusus untuk Gambar Postingan */
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* Container Gambar Postingan */
 .post-image-container {
     width: 100%;
-    max-height: 320px;
+    max-height: 360px;
     overflow: hidden;
     border-radius: 0.75rem;
-    border: 1px solid rgba(226, 232, 240, 1);
-    background-color: rgba(248, 250, 252, 1);
+    border: 1px solid var(--border-light);
+    background-color: var(--surface-light);
     display: flex;
     justify-content: center;
     align-items: center;
-    margin-top: 0.5rem;
-    margin-bottom: 0.5rem;
+    margin: 0.5rem 0;
 }
 
 .dark .post-image-container {
-    border-color: rgba(51, 65, 85, 1);
-    background-color: rgba(15, 23, 42, 1);
+    border-color: var(--border-dark);
+    background-color: var(--surface-dark);
 }
 
 .post-image-container img {
     width: 100%;
     height: 100%;
-    max-height: 320px;
+    max-height: 360px;
     object-fit: cover;
     display: block;
-    transition: transform 0.3s ease;
+    transition: transform 0.35s ease;
 }
 
 .post-image-container img:hover {
     transform: scale(1.02);
+}
+
+/* Animasi halus untuk kartu postingan baru */
+@keyframes fadeSlideUp {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+#feedContainer article {
+    animation: fadeSlideUp 0.25s ease-out;
+}
+
+/* Transisi halus untuk Toast Notification */
+#toast {
+    animation: fadeSlideUp 0.2s ease-out;
+}
+
+/* Scrollbar halus */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(100, 116, 139, 0.35);
+    border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(100, 116, 139, 0.6);
 }
