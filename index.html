@@ -15,18 +15,22 @@
 
     <!-- Navbar -->
     <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-800/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-700 shadow-sm">
-        <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+        <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
             <div class="flex items-center gap-3">
                 <div class="bg-teal-600 text-white p-2 rounded-xl shadow-md">
                     <i data-lucide="shield-check" class="w-6 h-6"></i>
                 </div>
                 <div>
                     <h1 class="font-bold text-lg leading-tight text-slate-900 dark:text-white">NetizenBijak</h1>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Platform Media Sosial Beretika & Edukatif</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 font-medium hidden sm:block">Platform Media Sosial Beretika & Edukatif</p>
                 </div>
             </div>
 
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+                <button onclick="openModerationModal()" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-all flex items-center gap-1.5">
+                    <i data-lucide="shield-alert" class="w-3.5 h-3.5 text-amber-500"></i>
+                    Moderasi (<span id="navReportCount">0</span>)
+                </button>
                 <button onclick="toggleDarkMode()" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-all" title="Ganti Mode Gelap/Terang">
                     <i id="darkModeIcon" data-lucide="moon" class="w-4 h-4"></i>
                 </button>
@@ -110,9 +114,22 @@
                     </div>
                 </div>
 
-                <div class="flex items-center gap-2 bg-slate-50 dark:bg-slate-900 p-2 rounded-xl border border-slate-200 dark:border-slate-700">
-                    <i data-lucide="image" class="w-4 h-4 text-slate-400 ml-1"></i>
-                    <input type="url" id="imageInput" placeholder="Tautan URL Gambar (Opsional, https://...)" class="w-full text-xs bg-transparent focus:outline-none">
+                <!-- Input URL & Upload Gambar -->
+                <div class="space-y-2">
+                    <div class="flex items-center gap-2 bg-slate-50 dark:bg-slate-900 p-2 rounded-xl border border-slate-200 dark:border-slate-700">
+                        <i data-lucide="image" class="w-4 h-4 text-slate-400 ml-1"></i>
+                        <input type="url" id="imageInput" oninput="previewImageUrl(this.value)" placeholder="Tautan URL Gambar (Opsional, https://...)" class="w-full text-xs bg-transparent focus:outline-none">
+                        <label class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 text-[11px] font-medium cursor-pointer hover:bg-slate-300 dark:hover:bg-slate-600 shrink-0">
+                            Upload
+                            <input type="file" id="imageFileInput" accept="image/*" onchange="handleImageUpload(event)" class="hidden">
+                        </label>
+                    </div>
+                    <div id="imagePreviewBox" class="hidden relative">
+                        <div class="post-image-container">
+                            <img id="imagePreviewImg" src="" alt="Pratinjau lampiran">
+                        </div>
+                        <button type="button" onclick="clearImageDraft()" class="absolute top-2 right-2 bg-slate-900/80 text-white text-[10px] px-2 py-1 rounded-lg">Hapus Gambar</button>
+                    </div>
                 </div>
 
                 <div id="ethicsStatus" class="hidden p-3 rounded-xl text-xs flex items-center justify-between transition-all">
@@ -197,6 +214,17 @@
                     <button type="button" onclick="searchByHashtag('#InternetSehat')" class="bg-slate-100 dark:bg-slate-700 hover:bg-teal-50 dark:hover:bg-teal-900/40 px-2.5 py-1 rounded-lg">#InternetSehat</button>
                 </div>
             </div>
+
+            <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm space-y-2">
+                <h4 class="font-bold text-slate-800 dark:text-white text-xs">Backup & Data</h4>
+                <div class="flex gap-2">
+                    <button type="button" onclick="exportPostsJson()" class="flex-1 px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-medium">Export JSON</button>
+                    <label class="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-center text-xs font-medium cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-700">
+                        Import
+                        <input type="file" accept="application/json" onchange="importPostsJson(event)" class="hidden">
+                    </label>
+                </div>
+            </div>
         </aside>
     </main>
 
@@ -235,6 +263,23 @@
         </div>
     </div>
 
+    <!-- Modal Moderasi Laporan -->
+    <div id="moderationModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 max-w-lg w-full space-y-4 shadow-xl border border-slate-200 dark:border-slate-700 max-h-[80vh] flex flex-col">
+            <div class="flex items-center justify-between border-b pb-2 border-slate-100 dark:border-slate-700">
+                <h3 class="font-bold text-slate-800 dark:text-white text-sm flex items-center gap-2">
+                    <i data-lucide="shield-alert" class="w-4 h-4 text-amber-500"></i> Riwayat Laporan Moderasi
+                </h3>
+                <button onclick="closeModerationModal()" class="text-slate-400 hover:text-slate-600 text-lg">&times;</button>
+            </div>
+            <div id="moderationList" class="space-y-2 overflow-y-auto text-xs flex-1"></div>
+            <div class="flex justify-between pt-2 border-t border-slate-100 dark:border-slate-700">
+                <button onclick="clearReports()" class="px-3 py-1.5 rounded-xl text-xs font-medium text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40">Bersihkan Riwayat</button>
+                <button onclick="closeModerationModal()" class="px-4 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 dark:bg-teal-600 text-white">Tutup</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Toast -->
     <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-xs px-4 py-3 rounded-xl shadow-lg border border-slate-700"></div>
 
@@ -242,424 +287,6 @@
         <p>© 2026 NetizenBijak — Media Sosial Beretika & Edukasi Digital.</p>
     </footer>
 
-    <script>
-        const STORAGE_KEY = 'netizen_posts_v2';
-        const REPORT_KEY = 'netizen_reports_v1';
-
-        const initialPosts = [
-            {
-                id: 1,
-                author: "Marwah A.",
-                category: "Edukasi Digital",
-                content: "Sebelum meneruskan berita di grup percakapan, selalu cek dulu 3 hal: sumber tepercaya, tanggal kejadian, dan judul tidak provokatif. #SaringSebelumSharing #InternetSehat",
-                image: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=600&q=80",
-                likes: 24,
-                likedByMe: false,
-                isSaved: true,
-                ethicsStatus: "Positif",
-                time: "10 menit yang lalu",
-                comments: [
-                    { id: 101, author: "Rizal", text: "Setuju banget! Budaya saring sebelum sharing harus terus ditingkatkan." },
-                    { id: 102, author: "Siti", text: "Mantap edukasinya!" }
-                ]
-            },
-            {
-                id: 2,
-                author: "Budi Santoso",
-                category: "Opini & Diskusi",
-                content: "Perbedaan pendapat di media sosial itu wajar, selama tidak berubah menjadi serangan pribadi atau ujaran kebencian. #BijakBermedia #StopHoax",
-                image: "",
-                likes: 15,
-                likedByMe: false,
-                isSaved: false,
-                ethicsStatus: "Positif",
-                time: "1 jam yang lalu",
-                comments: [{ id: 103, author: "Ahmad", text: "Argumen sehat jauh lebih produktif." }]
-            },
-            {
-                id: 3,
-                author: "Dewi Lestari",
-                category: "Inspirasi",
-                content: "Menebarkan kalimat positif membuat linimasa lebih nyaman dibaca. #InternetSehat",
-                image: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=600&q=80",
-                likes: 42,
-                likedByMe: false,
-                isSaved: false,
-                ethicsStatus: "Positif",
-                time: "3 jam yang lalu",
-                comments: []
-            }
-        ];
-
-        const toxicPatterns = [/\bbodoh\b/i, /\bgoblok\b/i, /\bjelek\b/i, /\bancam\b/i, /\bpenipu\b/i, /\bbenci\b/i, /\bhoax\b/i, /\bhancurkan\b/i, /\bfitnah\b/i];
-        const positivePatterns = [/\bbijak\b/i, /\bedukasi\b/i, /terima kasih/i, /\bsemangat\b/i, /\bsantun\b/i, /\bmanfaat\b/i, /\bberbagi\b/i, /\bpositif\b/i];
-
-        let posts = loadPosts();
-        let reports = JSON.parse(localStorage.getItem(REPORT_KEY) || '[]');
-        let activeFilter = 'all';
-        let searchQuery = '';
-        let targetReportId = null;
-
-        document.addEventListener("DOMContentLoaded", () => {
-            if (localStorage.getItem('darkMode') === 'true') {
-                document.documentElement.classList.add('dark');
-                setDarkIcon(true);
-            }
-            updateFilterButtons();
-            renderPosts();
-            updateStats();
-            lucide.createIcons();
-        });
-
-        function loadPosts() {
-            try {
-                const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
-                return Array.isArray(raw) && raw.length ? raw : structuredClone(initialPosts);
-            } catch {
-                return structuredClone(initialPosts);
-            }
-        }
-
-        function savePosts() {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
-        }
-
-        function showToast(message) {
-            const toast = document.getElementById('toast');
-            toast.textContent = message;
-            toast.classList.remove('hidden');
-            clearTimeout(window.__toastTimer);
-            window.__toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
-        }
-
-        function escapeHtml(str = '') {
-            return String(str).replace(/[&<>"']/g, m => ({
-                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-            }[m]));
-        }
-
-        function sanitizeUrl(url = '') {
-            try {
-                const parsed = new URL(url.trim());
-                return ['http:', 'https:'].includes(parsed.protocol) ? parsed.href : '';
-            } catch {
-                return '';
-            }
-        }
-
-        function toggleDarkMode() {
-            const isDark = document.documentElement.classList.toggle('dark');
-            localStorage.setItem('darkMode', isDark);
-            setDarkIcon(isDark);
-            lucide.createIcons();
-        }
-
-        function setDarkIcon(isDark) {
-            document.getElementById('darkModeIcon').setAttribute('data-lucide', isDark ? 'sun' : 'moon');
-        }
-
-        function onContentInput(text) {
-            document.getElementById('charCounter').textContent = `${text.length} / 500`;
-            checkEthics(text);
-        }
-
-        function analyzeEthics(text) {
-            const hasToxic = toxicPatterns.some(r => r.test(text));
-            const hasPositive = positivePatterns.some(r => r.test(text));
-            if (hasToxic) return { status: 'Perhatian', label: 'Perlu Ditinjau', msg: 'Terdeteksi kata yang berpotensi kurang santun/provokatif.' };
-            if (hasPositive) return { status: 'Positif', label: 'Etis & Positif', msg: 'Kalimat bernuansa positif dan santun.' };
-            return { status: 'Netral', label: 'Netral', msg: 'Teks memenuhi standar etika dasar.' };
-        }
-
-        function checkEthics(text) {
-            const statusDiv = document.getElementById('ethicsStatus');
-            if (!text.trim()) return statusDiv.classList.add('hidden');
-
-            const res = analyzeEthics(text);
-            statusDiv.classList.remove('hidden');
-            document.getElementById('ethicsText').textContent = res.msg;
-            document.getElementById('ethicsScoreBadge').textContent = res.label;
-
-            const icon = document.getElementById('ethicsIcon');
-            if (res.status === 'Perhatian') {
-                statusDiv.className = "p-3 rounded-xl text-xs flex items-center justify-between bg-rose-50 text-rose-800 border border-rose-200";
-                icon.setAttribute('data-lucide', 'alert-circle');
-            } else if (res.status === 'Positif') {
-                statusDiv.className = "p-3 rounded-xl text-xs flex items-center justify-between bg-emerald-50 text-emerald-800 border border-emerald-200";
-                icon.setAttribute('data-lucide', 'check-circle-2');
-            } else {
-                statusDiv.className = "p-3 rounded-xl text-xs flex items-center justify-between bg-slate-100 text-slate-700 border border-slate-200";
-                icon.setAttribute('data-lucide', 'info');
-            }
-            lucide.createIcons();
-        }
-
-        function submitPost() {
-            const author = document.getElementById('authorInput').value.trim() || 'Netizen Anonim';
-            const category = document.getElementById('categorySelect').value;
-            const content = document.getElementById('postContent').value.trim();
-            const image = sanitizeUrl(document.getElementById('imageInput').value);
-
-            if (!content) return showToast("Mohon isi konten postingan terlebih dahulu.");
-
-            const analysis = analyzeEthics(content);
-            if (analysis.status === 'Perhatian' && !confirm("Sistem mendeteksi kata kurang santun. Tetap publikasikan?")) {
-                return;
-            }
-
-            posts.unshift({
-                id: Date.now(),
-                author,
-                category,
-                content,
-                image,
-                likes: 0,
-                likedByMe: false,
-                isSaved: false,
-                ethicsStatus: analysis.status,
-                time: "Baru saja",
-                comments: []
-            });
-
-            savePosts();
-            renderPosts();
-            updateStats();
-
-            document.getElementById('postContent').value = '';
-            document.getElementById('imageInput').value = '';
-            document.getElementById('charCounter').textContent = '0 / 500';
-            document.getElementById('ethicsStatus').classList.add('hidden');
-            showToast("Konten berhasil dipublikasikan.");
-        }
-
-        function toggleLike(id) {
-            const post = posts.find(p => p.id === id);
-            if (!post) return;
-            post.likedByMe = !post.likedByMe;
-            post.likes += post.likedByMe ? 1 : -1;
-            savePosts();
-            renderPosts();
-        }
-
-        function editPost(id) {
-            const post = posts.find(p => p.id === id);
-            if (!post) return;
-            const updated = prompt("Edit konten postingan:", post.content);
-            if (updated === null) return;
-            const trimmed = updated.trim();
-            if (!trimmed) return showToast("Konten tidak boleh kosong.");
-            post.content = trimmed;
-            post.ethicsStatus = analyzeEthics(trimmed).status;
-            post.time = "Diedit";
-            savePosts();
-            renderPosts();
-            updateStats();
-            showToast("Postingan diperbarui.");
-        }
-
-        function deletePost(id) {
-            if (!confirm("Hapus postingan ini?")) return;
-            posts = posts.filter(p => p.id !== id);
-            savePosts();
-            renderPosts();
-            updateStats();
-            showToast("Postingan dihapus.");
-        }
-
-        function toggleSavePost(id) {
-            const post = posts.find(p => p.id === id);
-            if (!post) return;
-            post.isSaved = !post.isSaved;
-            savePosts();
-            renderPosts();
-            showToast(post.isSaved ? "Disimpan ke koleksi." : "Dihapus dari simpanan.");
-        }
-
-        function sharePost(id) {
-            const post = posts.find(p => p.id === id);
-            if (!post) return;
-            navigator.clipboard?.writeText(post.content)
-                .then(() => showToast("Teks postingan disalin ke clipboard."))
-                .catch(() => showToast("Gagal menyalin teks."));
-        }
-
-        function openReportModal(id) {
-            targetReportId = id;
-            document.getElementById('reportModal').classList.remove('hidden');
-        }
-
-        function closeReportModal() {
-            targetReportId = null;
-            document.getElementById('reportModal').classList.add('hidden');
-        }
-
-        function submitReport() {
-            const reason = document.querySelector('input[name="reportReason"]:checked').value;
-            reports.push({ postId: targetReportId, reason, at: new Date().toISOString() });
-            localStorage.setItem(REPORT_KEY, JSON.stringify(reports));
-            updateStats();
-            closeReportModal();
-            showToast(`Laporan terkirim (${reason}).`);
-        }
-
-        function addComment(postId) {
-            const input = document.getElementById(`commentInput-${postId}`);
-            const text = input.value.trim();
-            if (!text) return;
-            const post = posts.find(p => p.id === postId);
-            if (!post) return;
-            post.comments.push({ id: Date.now(), author: "Anda", text });
-            savePosts();
-            renderPosts();
-        }
-
-        function deleteComment(postId, commentId) {
-            const post = posts.find(p => p.id === postId);
-            if (!post) return;
-            post.comments = post.comments.filter(c => c.id !== commentId);
-            savePosts();
-            renderPosts();
-        }
-
-        function filterFeed(filter) {
-            activeFilter = filter;
-            updateFilterButtons();
-            renderPosts();
-        }
-
-        function updateFilterButtons() {
-            document.querySelectorAll('.filter-btn').forEach(btn => {
-                const active = btn.dataset.filter === activeFilter;
-                btn.className = `filter-btn px-3 py-1 rounded-lg font-medium flex items-center gap-1 ${
-                    active
-                        ? 'text-teal-700 bg-teal-50 dark:bg-teal-900/40 dark:text-teal-300'
-                        : 'text-slate-500 dark:text-slate-400 hover:text-slate-700'
-                }`;
-            });
-        }
-
-        function handleSearch() {
-            searchQuery = document.getElementById('searchInput').value.toLowerCase().trim();
-            renderPosts();
-        }
-
-        function searchByHashtag(tag) {
-            searchQuery = tag.toLowerCase();
-            document.getElementById('searchInput').value = tag;
-            renderPosts();
-        }
-
-        function updateStats() {
-            const total = posts.length;
-            const warnings = posts.filter(p => p.ethicsStatus === 'Perhatian').length;
-            const score = total ? Math.max(0, Math.round(((total - warnings) / total) * 100)) : 100;
-
-            document.getElementById('statPostsCount').textContent = total;
-            document.getElementById('statScore').textContent = `${score}%`;
-            document.getElementById('statReportsCount').textContent = reports.length;
-            document.getElementById('userStatusBadge').textContent =
-                score >= 90 ? "Status: Kontributor Etis" : "Status: Perlu Evaluasi Etika";
-        }
-
-        function resetDemoData() {
-            if (!confirm("Kembalikan postingan dan laporan ke data awal?")) return;
-            localStorage.removeItem(STORAGE_KEY);
-            localStorage.removeItem(REPORT_KEY);
-            posts = structuredClone(initialPosts);
-            reports = [];
-            renderPosts();
-            updateStats();
-            showToast("Data demo dikembalikan.");
-        }
-
-        function renderPosts() {
-            const container = document.getElementById('feedContainer');
-            const sortBy = document.getElementById('sortSelect').value;
-
-            const list = posts
-                .filter(p => {
-                    const matchCat = activeFilter === 'all' ? true : activeFilter === 'saved' ? p.isSaved : p.category === activeFilter;
-                    const matchSearch = !searchQuery || p.content.toLowerCase().includes(searchQuery) || p.author.toLowerCase().includes(searchQuery);
-                    return matchCat && matchSearch;
-                })
-                .sort((a, b) => sortBy === 'popular' ? b.likes - a.likes : b.id - a.id);
-
-            if (!list.length) {
-                container.innerHTML = `
-                    <div class="bg-white dark:bg-slate-800 p-8 rounded-2xl text-center border border-slate-200 dark:border-slate-700">
-                        <i data-lucide="inbox" class="w-10 h-10 text-slate-300 mx-auto mb-2"></i>
-                        <p class="text-xs text-slate-500">Tidak ada konten yang cocok.</p>
-                    </div>`;
-                lucide.createIcons();
-                return;
-            }
-
-            container.innerHTML = list.map(post => {
-                const isToxic = post.ethicsStatus === "Perhatian";
-                const safeImg = sanitizeUrl(post.image);
-                const commentsHtml = post.comments.map(c => `
-                    <div class="flex items-start justify-between gap-2 bg-slate-50 dark:bg-slate-900/60 px-3 py-2 rounded-xl text-xs">
-                        <div>
-                            <span class="font-semibold text-slate-700 dark:text-slate-200">${escapeHtml(c.author)}:</span>
-                            <span class="text-slate-600 dark:text-slate-300">${escapeHtml(c.text)}</span>
-                        </div>
-                        <button onclick="deleteComment(${post.id}, ${c.id})" class="text-slate-400 hover:text-rose-500" title="Hapus komentar">&times;</button>
-                    </div>
-                `).join('');
-
-                return `
-                    <article class="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm space-y-3">
-                        <div class="flex items-center justify-between gap-2">
-                            <div class="flex items-center gap-3">
-                                <div class="w-8 h-8 rounded-full bg-teal-100 dark:bg-teal-900/50 text-teal-700 dark:text-teal-300 flex items-center justify-center font-bold text-xs">
-                                    ${escapeHtml(post.author.charAt(0).toUpperCase())}
-                                </div>
-                                <div>
-                                    <h4 class="font-bold text-slate-800 dark:text-white text-xs">${escapeHtml(post.author)}</h4>
-                                    <span class="text-[10px] text-slate-400">${escapeHtml(post.time)} • ${escapeHtml(post.category)}</span>
-                                </div>
-                            </div>
-                            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${isToxic ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">
-                                ${escapeHtml(post.ethicsStatus)}
-                            </span>
-                        </div>
-
-                        <p class="text-xs leading-relaxed whitespace-pre-line">${escapeHtml(post.content)}</p>
-
-                        ${safeImg ? `<img src="${safeImg}" alt="Lampiran konten" loading="lazy" onerror="this.remove()" class="w-full max-h-80 object-cover rounded-xl border border-slate-200 dark:border-slate-700">` : ''}
-
-                        <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-700 text-xs">
-                            <div class="flex items-center gap-3">
-                                <button onclick="toggleLike(${post.id})" class="flex items-center gap-1 ${post.likedByMe ? 'text-rose-600 font-semibold' : 'text-slate-500 hover:text-rose-600'}">
-                                    <i data-lucide="heart" class="w-4 h-4"></i> ${post.likes}
-                                </button>
-                                <button onclick="toggleSavePost(${post.id})" class="flex items-center gap-1 ${post.isSaved ? 'text-teal-600 font-semibold' : 'text-slate-500 hover:text-teal-600'}">
-                                    <i data-lucide="bookmark" class="w-4 h-4"></i> ${post.isSaved ? 'Tersimpan' : 'Simpan'}
-                                </button>
-                                <button onclick="sharePost(${post.id})" class="flex items-center gap-1 text-slate-500 hover:text-slate-800 dark:hover:text-white">
-                                    <i data-lucide="copy" class="w-4 h-4"></i> Salin
-                                </button>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <button onclick="editPost(${post.id})" class="text-slate-400 hover:text-teal-600" title="Edit"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-                                <button onclick="openReportModal(${post.id})" class="text-slate-400 hover:text-amber-600" title="Laporkan"><i data-lucide="flag" class="w-3.5 h-3.5"></i></button>
-                                <button onclick="deletePost(${post.id})" class="text-slate-400 hover:text-rose-600" title="Hapus"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
-                            </div>
-                        </div>
-
-                        <div class="space-y-2 pt-2">
-                            ${commentsHtml}
-                            <div class="flex gap-2">
-                                <input id="commentInput-${post.id}" type="text" placeholder="Tulis komentar santun..." onkeydown="if(event.key==='Enter') addComment(${post.id})" class="flex-1 text-xs px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 focus:outline-none">
-                                <button onclick="addComment(${post.id})" class="px-3 py-1.5 rounded-xl bg-slate-800 dark:bg-teal-600 text-white text-xs font-medium">Kirim</button>
-                            </div>
-                        </div>
-                    </article>
-                `;
-            }).join('');
-
-            lucide.createIcons();
-        }
-    </script>
+    <script src="app.js"></script>
 </body>
 </html>

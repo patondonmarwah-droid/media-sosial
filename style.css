@@ -17,7 +17,6 @@ body {
     -moz-osx-font-smoothing: grayscale;
 }
 
-/* Container Gambar Postingan */
 .post-image-container {
     width: 100%;
     max-height: 360px;
@@ -49,7 +48,6 @@ body {
     transform: scale(1.02);
 }
 
-/* Animasi halus untuk kartu postingan baru */
 @keyframes fadeSlideUp {
     from {
         opacity: 0;
@@ -61,23 +59,14 @@ body {
     }
 }
 
-#feedContainer article {
-    animation: fadeSlideUp 0.25s ease-out;
-}
-
-/* Transisi halus untuk Toast Notification */
+#feedContainer article,
 #toast {
-    animation: fadeSlideUp 0.2s ease-out;
+    animation: fadeSlideUp 0.22s ease-out;
 }
 
-/* Scrollbar halus */
 ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
-}
-
-::-webkit-scrollbar-track {
-    background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
