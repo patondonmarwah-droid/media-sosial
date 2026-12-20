@@ -5,6 +5,8 @@
     --surface-light: rgba(248, 250, 252, 1);
     --border-dark: rgba(51, 65, 85, 1);
     --surface-dark: rgba(15, 23, 42, 1);
+    --accent-teal: rgba(13, 148, 136, 1);
+    --focus-ring: rgba(20, 184, 166, 0.55);
 }
 
 html {
@@ -17,13 +19,32 @@ body {
     -moz-osx-font-smoothing: grayscale;
 }
 
+/* Fokus keyboard yang konsisten untuk aksesibilitas */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+label:has(input[type="file"]):focus-visible {
+    outline: 2px solid var(--accent-teal);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+/* Kontainer gambar postingan & pratinjau */
 .post-image-container {
+    position: relative;
     width: 100%;
     max-height: 360px;
     overflow: hidden;
     border-radius: 0.75rem;
     border: 1px solid var(--border-light);
-    background-color: var(--surface-light);
+    background: linear-gradient(
+        90deg,
+        rgba(241, 245, 249, 1) 25%,
+        rgba(226, 232, 240, 0.65) 50%,
+        rgba(241, 245, 249, 1) 75%
+    );
+    background-size: 200% 100%;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -32,7 +53,13 @@ body {
 
 .dark .post-image-container {
     border-color: var(--border-dark);
-    background-color: var(--surface-dark);
+    background: linear-gradient(
+        90deg,
+        rgba(15, 23, 42, 1) 25%,
+        rgba(30, 41, 59, 0.85) 50%,
+        rgba(15, 23, 42, 1) 75%
+    );
+    background-size: 200% 100%;
 }
 
 .post-image-container img {
@@ -48,6 +75,14 @@ body {
     transform: scale(1.02);
 }
 
+/* Mencegah scroll chaining di dalam daftar modal */
+#moderationList,
+#reportModal > div,
+#moderationModal > div {
+    overscroll-behavior: contain;
+}
+
+/* Animasi masuk feed & toast */
 @keyframes fadeSlideUp {
     from {
         opacity: 0;
@@ -64,6 +99,7 @@ body {
     animation: fadeSlideUp 0.22s ease-out;
 }
 
+/* Scrollbar halus */
 ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
@@ -76,4 +112,46 @@ body {
 
 ::-webkit-scrollbar-thumb:hover {
     background: rgba(100, 116, 139, 0.6);
+}
+
+/* Hormati preferensi pengurangan gerak pengguna */
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    .post-image-container img {
+        transition: none;
+    }
+
+    .post-image-container img:hover {
+        transform: none;
+    }
+
+    #feedContainer article,
+    #toast {
+        animation: none;
+    }
+}
+
+/* Tampilan cetak / ekspor dokumen */
+@media print {
+    header,
+    aside,
+    footer,
+    #reportModal,
+    #moderationModal,
+    #toast {
+        display: none !important;
+    }
+
+    body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+    }
+
+    main {
+        display: block !important;
+        max-width: 100% !important;
+    }
 }
